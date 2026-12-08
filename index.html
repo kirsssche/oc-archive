@@ -1998,6 +1998,7 @@
                     <h1 id="reader-title" class="text-2xl sm:text-3xl font-bold text-white tracking-tight mt-2"></h1>
                 </header>
                 <div id="reader-content" class="reader-body"></div>
+                <nav id="reader-nav" class="mt-14 pt-8 border-t border-white/10 grid grid-cols-2 gap-3 font-mono-code"></nav>
             </article>
         </div>
     </div>
@@ -5192,6 +5193,11 @@
             } else if (scope === 'insta-post') {
                 ownerObj = appState.characters.find(c => c.id === ownerId);
                 if (ownerObj && ownerObj.insta && Array.isArray(ownerObj.insta.posts)) list = ownerObj.insta.posts;
+            } else if (scope === 'char-docs' || scope === 'pairing-docs') {
+                ownerObj = scope === 'char-docs'
+                    ? appState.characters.find(c => c.id === ownerId)
+                    : (appState.pairings || []).find(p => p.id === ownerId);
+                if (ownerObj && Array.isArray(ownerObj.documents)) list = ownerObj.documents;
             }
             if (!list) return;
 
@@ -5202,8 +5208,8 @@
             const [movedItem] = list.splice(fromIdx, 1);
             list.splice(toIdx, 0, movedItem);
 
-            if ((scope === 'char' || scope === 'insta-post') && ownerObj) {
-                markCharacterUpdated(ownerObj, scope === 'insta-post' ? 'Обновлена сетка IG' : 'Изменен порядок медиа');
+            if ((scope === 'char' || scope === 'insta-post' || scope === 'char-docs') && ownerObj) {
+                markCharacterUpdated(ownerObj, scope === 'insta-post' ? 'Обновлена сетка IG' : scope === 'char-docs' ? 'Изменен порядок текстов' : 'Изменен порядок медиа');
             }
             mediaDragContext = null;
             saveStateToCloud();
@@ -7526,13 +7532,22 @@
                 : appState.characters.find(c => c.id === currentCharId);
         }
 
+        // Номер на карточке показывает порядок чтения; автор меняет порядок перетаскиванием (как в галерее)
         function renderDocCards(kind, docs) {
-            return docs.map(d => `
-                <div onclick="window.openDocReader('${kind}', '${d.id}')"
-                     class="matte-card rounded-2xl p-4 sm:p-5 border border-white/10 hover-border-accent transition cursor-pointer group flex items-center justify-between gap-3 text-left">
+            const owner = getDocOwner(kind);
+            const scope = kind + '-docs';
+            return docs.map((d, idx) => `
+                <div draggable="${!isGuestPreview}"
+                     ondragstart="window.handleMediaDragStart(event, '${scope}', '${owner.id}', '${d.id}')"
+                     ondragover="window.handleMediaDragOver(event)"
+                     ondragleave="window.handleMediaDragLeave(event)"
+                     ondragend="window.handleMediaDragEnd(event)"
+                     ondrop="window.handleMediaDrop(event, '${scope}', '${owner.id}', '${d.id}')"
+                     onclick="window.openDocReader('${kind}', '${d.id}')"
+                     class="media-card-draggable matte-card rounded-2xl p-4 sm:p-5 border border-white/10 hover-border-accent transition cursor-pointer group flex items-center justify-between gap-3 text-left">
                     <div class="flex items-center gap-3.5 min-w-0">
-                        <span class="w-11 h-11 rounded-xl bg-accent-soft text-accent flex items-center justify-center text-lg shrink-0">
-                            <i class="fa-solid fa-book-open"></i>
+                        <span class="w-11 h-11 rounded-xl bg-accent-soft text-accent flex items-center justify-center text-sm font-mono-code font-bold shrink-0">
+                            ${String(idx + 1).padStart(2, '0')}
                         </span>
                         <h3 class="text-sm sm:text-base font-bold text-white group-hover:text-accent transition truncate">${escapeHtml(d.title)}</h3>
                     </div>
@@ -7688,9 +7703,23 @@
             if (!d) return;
             readerDocFile = d.file;
             const contentEl = document.getElementById('reader-content');
-            document.getElementById('reader-bar-title').textContent = d.title;
+            const docs = owner.documents;
+            const idx = docs.indexOf(d);
+            const position = docs.length > 1 ? `${idx + 1} из ${docs.length}` : '';
+            document.getElementById('reader-bar-title').textContent = (position ? position + ' · ' : '') + d.title;
             document.getElementById('reader-title').textContent = d.title;
-            document.getElementById('reader-owner').textContent = owner.name || '';
+            document.getElementById('reader-owner').textContent = [owner.name, position].filter(Boolean).join(' · ');
+
+            // Переход к соседним текстам: читателю не нужно возвращаться к списку после каждой главы
+            const navLink = (target, isNext) => target ? `
+                <button onclick="window.openDocReader('${kind}', '${target.id}')"
+                        class="${isNext ? 'col-start-2 text-right' : ''} matte-card rounded-xl px-4 py-3 border border-white/10 hover-border-accent transition group min-w-0">
+                    <span class="block text-[10px] uppercase tracking-widest text-zinc-500">${isNext ? 'Следующая →' : '← Предыдущая'}</span>
+                    <span class="block text-xs text-white group-hover:text-accent transition truncate mt-1">${escapeHtml(target.title)}</span>
+                </button>` : '';
+            const navEl = document.getElementById('reader-nav');
+            navEl.innerHTML = navLink(docs[idx - 1], false) + navLink(docs[idx + 1], true);
+            navEl.classList.toggle('hidden', docs.length < 2);
             applyReaderFontSize(getReaderFontSize());
             contentEl.innerHTML = `<p class="text-center text-sm font-mono-code text-zinc-500"><i class="fa-solid fa-spinner fa-spin text-accent mr-2"></i>Открываем документ…</p>`;
             window.openModal('modal-reader');
