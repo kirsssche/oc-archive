@@ -150,6 +150,29 @@
 
         body.read-only-mode .author-only { display: none !important; }
 
+        /* Читалка Word-документов: Tailwind сбрасывает стили заголовков и списков, поэтому задаём их здесь */
+        .reader-body { font-family: 'Inter', sans-serif; color: #d4d4d8; font-size: var(--reader-size, 17px); line-height: 1.8; overflow-wrap: break-word; }
+        .reader-body p { margin: 0 0 1.1em; }
+        .reader-body h1, .reader-body h2, .reader-body h3, .reader-body h4 { color: #fff; font-weight: 700; line-height: 1.3; margin: 1.8em 0 0.7em; }
+        .reader-body h1 { font-size: 1.55em; }
+        .reader-body h2 { font-size: 1.3em; }
+        .reader-body h3 { font-size: 1.12em; color: var(--accent); }
+        .reader-body h4 { font-size: 1em; }
+        .reader-body > :first-child { margin-top: 0; }
+        .reader-body strong { color: #fff; font-weight: 600; }
+        .reader-body a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+        .reader-body ul, .reader-body ol { margin: 0 0 1.1em; padding-left: 1.5em; }
+        .reader-body ul { list-style: disc; }
+        .reader-body ol { list-style: decimal; }
+        .reader-body li { margin: 0.3em 0; }
+        .reader-body li::marker { color: var(--accent); }
+        .reader-body blockquote { margin: 1.4em 0; padding-left: 1.1em; border-left: 2px solid var(--accent); color: #a1a1aa; font-style: italic; }
+        .reader-body img { max-width: 100%; height: auto; border-radius: 12px; margin: 1.4em auto; display: block; }
+        .reader-body table { width: 100%; border-collapse: collapse; margin: 1.4em 0; font-size: 0.9em; }
+        .reader-body td, .reader-body th { border: 1px solid rgba(255, 255, 255, 0.12); padding: 0.45em 0.7em; vertical-align: top; }
+        .reader-body hr { border: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); margin: 2.2em 0; }
+        .reader-body sup { font-size: 0.7em; }
+
         .bag-canvas {
             background:
                 radial-gradient(circle at center, rgba(177, 139, 233, 0.06), transparent 70%),
@@ -726,10 +749,16 @@
                             <h2 class="text-lg font-bold text-white">Главы биографии и лора</h2>
                             <p class="text-xs font-mono-code text-zinc-400">История персонажа</p>
                         </div>
-                        <button onclick="window.openBioChapterModal()" class="author-only bg-accent hover-bg-accent text-white font-mono-code text-xs px-4 py-2.5 rounded-xl transition flex items-center gap-2">
-                            <i class="fa-solid fa-plus"></i> Добавить главу
-                        </button>
+                        <div class="author-only flex flex-wrap items-center gap-2">
+                            <button onclick="window.openDocModal('char')" class="bg-white/5 hover:bg-white/10 text-zinc-200 border border-white/10 font-mono-code text-xs px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+                                <i class="fa-solid fa-file-word text-accent"></i> Прикрепить Word
+                            </button>
+                            <button onclick="window.openBioChapterModal()" class="bg-accent hover-bg-accent text-white font-mono-code text-xs px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+                                <i class="fa-solid fa-plus"></i> Добавить главу
+                            </button>
+                        </div>
                     </div>
+                    <div id="detail-bio-docs" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
                     <div id="detail-bio-chapters" class="space-y-4"></div>
                 </div>
 
@@ -1011,36 +1040,16 @@
                 <div class="matte-card editorial-dots rounded-3xl p-6 sm:p-8 border border-white/10 flex flex-col items-center text-center relative overflow-hidden">
                     <h1 id="pairing-detail-title" class="text-2xl sm:text-3xl font-bold text-white tracking-tight mb-6">Название пейринга</h1>
 
-                    <!-- Two Circle Avatars + Heart Centerpiece -->
-                    <div class="flex items-center justify-center gap-5 sm:gap-10 my-2">
-                        <div id="pairing-detail-char1-wrap" class="flex flex-col items-center group">
-                            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1.5 bg-[#18181d] border-2 border-accent/60 shadow-2xl overflow-hidden group-hover:scale-105 transition">
-                                <img id="pairing-detail-avatar1" src="" alt="Char 1" onerror="this.src='https://placehold.co/250x250/18181b/e05a47?text=OC+1'" class="w-full h-full object-cover rounded-full">
-                            </div>
-                            <span id="pairing-detail-name1" class="mt-2.5 text-xs sm:text-sm font-bold text-white group-hover:text-accent transition">Персонаж 1</span>
-                        </div>
-
-                        <div class="flex flex-col items-center justify-center">
-                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-accent-soft border border-accent/40 flex items-center justify-center text-accent text-xl sm:text-2xl shadow-lg animate-pulse">
-                                <span id="pairing-detail-icon" style="font-family: 'Inter', sans-serif; font-variant-emoji: text;">♥&#xFE0E;</span>
-                            </div>
-                        </div>
-
-                        <div id="pairing-detail-char2-wrap" class="flex flex-col items-center group">
-                            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1.5 bg-[#18181d] border-2 border-accent/60 shadow-2xl overflow-hidden group-hover:scale-105 transition">
-                                <img id="pairing-detail-avatar2" src="" alt="Char 2" onerror="this.src='https://placehold.co/250x250/18181b/e05a47?text=OC+2'" class="w-full h-full object-cover rounded-full">
-                            </div>
-                            <span id="pairing-detail-name2" class="mt-2.5 text-xs sm:text-sm font-bold text-white group-hover:text-accent transition">Персонаж 2</span>
-                        </div>
-                    </div>
+                    <!-- Circle Avatars of 2–3 members with the pairing icon between them -->
+                    <div id="pairing-detail-members" class="flex items-center justify-center gap-5 sm:gap-10 my-2"></div>
 
                     <p id="pairing-detail-desc" class="max-w-2xl text-xs sm:text-sm text-zinc-300 leading-relaxed whitespace-pre-line mt-5"></p>
 
-                    <!-- Pairing Playlist (3-5 Songs) -->
+                    <!-- Pairing Playlist -->
                     <div id="pairing-detail-songs-wrap" class="w-full max-w-xl mt-6 pt-5 border-t border-white/10 text-left">
                         <div class="flex items-center justify-between mb-3">
                             <span class="text-[10px] font-mono-code uppercase tracking-widest text-zinc-400 flex items-center gap-1.5">
-                                <i class="fa-solid fa-music text-accent"></i> Саундтрек пары (до 5 треков)
+                                <i class="fa-solid fa-music text-accent"></i> Саундтрек пары
                             </span>
                             <button onclick="window.editCurrentPairing()" class="author-only text-[11px] font-mono-code text-accent hover:underline">
                                 + Изменить треки
@@ -1051,6 +1060,19 @@
 
                     <!-- Tags Row at Bottom -->
                     <div id="pairing-detail-tags" class="flex flex-wrap items-center justify-center gap-2 mt-5 pt-5 border-t border-white/10 w-full max-w-xl"></div>
+                </div>
+
+                <!-- Word documents of the pairing -->
+                <div id="pairing-detail-docs-wrap" class="space-y-3">
+                    <div class="flex items-center justify-between gap-3 px-1">
+                        <span class="text-[10px] font-mono-code uppercase tracking-widest text-zinc-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-book-open text-accent"></i> Тексты и истории
+                        </span>
+                        <button onclick="window.openDocModal('pairing')" class="author-only text-[11px] font-mono-code text-accent hover:underline">
+                            + Прикрепить Word
+                        </button>
+                    </div>
+                    <div id="pairing-detail-docs" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
                 </div>
 
                 <!-- Subdivisions Bar: Иллюстрации | Коллажи | Эдиты -->
@@ -1472,6 +1494,40 @@
                     </div>
                 </div>
 
+                <!-- Participant 3 (optional, for poly pairings) -->
+                <button type="button" id="pair-form-add-char3" onclick="window.togglePairingThirdMember(true)" class="w-full py-2 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 border border-dashed border-white/15 transition">
+                    <i class="fa-solid fa-user-plus mr-1 text-accent"></i> Добавить третьего участника (поли-пейринг)
+                </button>
+                <div id="pair-form-char3-wrap" class="hidden p-3.5 rounded-xl bg-black/40 border border-white/10 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-accent font-semibold">Участник 3</span>
+                        <div class="flex items-center gap-2">
+                            <select id="pair-form-char3-select" onchange="window.fillPairingParticipant(3, this.value)" class="bg-black/80 border border-white/10 rounded-lg px-2.5 py-1 text-[11px] text-zinc-200">
+                                <option value="">— Выбрать из базы —</option>
+                            </select>
+                            <button type="button" onclick="window.togglePairingThirdMember(false)" class="text-zinc-500 hover:text-rose-400 px-1.5 py-1" title="Убрать третьего участника">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-zinc-400 mb-1">Имя 3 *</label>
+                            <input type="text" id="pair-form-char3-name" class="w-full bg-black/60 border border-white/10 rounded-lg px-3 py-1.5 text-white focus:border-accent focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-zinc-400 mb-1">Иконка 3 (URL или файл)</label>
+                            <div class="flex gap-1.5">
+                                <input type="text" id="pair-form-char3-avatar" class="flex-1 bg-black/60 border border-white/10 rounded-lg px-2.5 py-1.5 text-white focus:border-accent focus:outline-none">
+                                <label class="bg-white/10 hover:bg-white/15 text-zinc-200 px-2.5 py-1.5 rounded-lg cursor-pointer transition shrink-0 flex items-center">
+                                    <i class="fa-solid fa-upload text-accent"></i>
+                                    <input type="file" accept="image/*" class="hidden" onchange="window.handleImageFileInput(this, 'pair-form-char3-avatar', 350)">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div>
                     <label class="block text-zinc-400 mb-1">Теги (через запятую)</label>
                     <input type="text" id="pair-form-tags" placeholder="slow burn, стеклышко, комфортики, канон" class="w-full bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white focus:border-accent focus:outline-none">
@@ -1482,11 +1538,11 @@
                     <textarea id="pair-form-desc" rows="3" placeholder="Краткая история отношений или эстетика..." class="w-full bg-black/60 border border-white/10 rounded-lg p-3 text-white focus:border-accent focus:outline-none"></textarea>
                 </div>
 
-                <!-- Pairing Songs (Up to 5 tracks) -->
+                <!-- Pairing Songs -->
                 <div class="p-3.5 rounded-xl bg-black/40 border border-white/10 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <span class="text-accent font-semibold flex items-center gap-1.5">
-                            <i class="fa-solid fa-headphones"></i> Песни пейринга (до 5 треков)
+                            <i class="fa-solid fa-headphones"></i> Песни пейринга
                         </span>
                         <button type="button" onclick="window.addPairingSongRow()" id="pair-add-song-btn" class="text-[11px] px-2.5 py-1 rounded-lg bg-accent-soft text-accent border border-accent/30 hover:opacity-90 transition">
                             + Добавить песню
@@ -1879,6 +1935,70 @@
                     <button type="submit" class="px-5 py-2 rounded-xl bg-accent hover-bg-accent text-white font-semibold">Сохранить</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- 3.1 WORD DOCUMENT MODAL (characters and pairings) -->
+    <div id="modal-doc" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="matte-card rounded-2xl max-w-lg w-full p-6 border border-white/15 animate-fade-in">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
+                <h3 id="doc-modal-title" class="text-base font-bold text-white font-mono-code flex items-center gap-2">
+                    <i class="fa-solid fa-file-word text-accent"></i> Word-документ
+                </h3>
+                <button onclick="window.closeModal('modal-doc')" class="text-zinc-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form onsubmit="window.saveDocForm(event)" class="space-y-4 text-xs font-mono-code">
+                <input type="hidden" id="doc-form-id">
+                <input type="hidden" id="doc-form-key">
+                <div>
+                    <label class="block text-zinc-400 mb-1">Название *</label>
+                    <input type="text" id="doc-form-title" required placeholder="Напр.: Глава I. Начало" class="w-full bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white focus:border-accent focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-zinc-400 mb-1">Файл Word (.docx) *</label>
+                    <label class="w-full bg-black/60 hover:bg-black/40 border border-dashed border-white/15 rounded-lg px-3 py-3 text-zinc-300 cursor-pointer transition flex items-center gap-2.5">
+                        <i id="doc-form-file-icon" class="fa-solid fa-upload text-accent"></i>
+                        <span id="doc-form-file-name" class="truncate">Выбрать файл…</span>
+                        <input type="file" id="doc-form-file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden" onchange="window.handleDocFileInput(this)">
+                    </label>
+                    <p class="text-[10px] text-zinc-500 mt-1.5">Текст откроется в читалке с картинками и оформлением из документа.</p>
+                </div>
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="window.closeModal('modal-doc')" class="px-4 py-2 rounded-xl bg-white/5 text-zinc-300">Отмена</button>
+                    <button type="submit" id="doc-form-submit" class="px-5 py-2 rounded-xl bg-accent hover-bg-accent text-white font-semibold disabled:opacity-50">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3.2 DOCUMENT READER -->
+    <div id="modal-reader" class="fixed inset-0 z-[60] hidden flex-col bg-[#0c0c10]/95 backdrop-blur-md">
+        <div id="reader-progress" class="absolute top-0 left-0 h-0.5 bg-accent transition-[width] duration-150" style="width: 0"></div>
+        <div class="border-b border-white/10 shrink-0">
+            <div class="max-w-3xl mx-auto w-full flex items-center justify-between gap-3 px-4 sm:px-6 py-3">
+                <div class="min-w-0 flex items-center gap-2.5">
+                    <i class="fa-solid fa-book-open text-accent"></i>
+                    <span id="reader-bar-title" class="text-xs font-mono-code text-zinc-300 truncate"></span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0 font-mono-code">
+                    <button onclick="window.changeReaderFontSize(-1)" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-300 text-[11px]" title="Мельче">A−</button>
+                    <button onclick="window.changeReaderFontSize(1)" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-300 text-sm" title="Крупнее">A+</button>
+                    <button onclick="window.closeDocReader()" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-300 ml-1" title="Закрыть">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="reader-scroll" class="flex-1 overflow-y-auto" onscroll="window.updateReaderProgress()">
+            <article class="max-w-3xl mx-auto px-5 sm:px-10 py-10 sm:py-14">
+                <header class="mb-10 pb-8 border-b border-white/10 text-center">
+                    <span id="reader-owner" class="text-[10px] font-mono-code uppercase tracking-widest text-accent"></span>
+                    <h1 id="reader-title" class="text-2xl sm:text-3xl font-bold text-white tracking-tight mt-2"></h1>
+                </header>
+                <div id="reader-content" class="reader-body"></div>
+            </article>
         </div>
     </div>
 
@@ -4230,7 +4350,7 @@
                                     <img data-mref="${avatarRef}" onerror="this.src='https://placehold.co/200x200/18181b/e05a47?text=OC'" 
                                          class="w-20 h-20 rounded-xl object-cover border-2 border-[#16161a] shadow-xl group-hover:scale-105 transition">
                                     <div class="flex gap-1.5 text-[11px] font-mono-code text-zinc-400">
-                                        <span class="bg-black/50 px-2 py-1 rounded border border-white/5"><i class="fa-solid fa-book text-accent mr-1"></i>${(c.bioChapters || []).length}</span>
+                                        <span class="bg-black/50 px-2 py-1 rounded border border-white/5"><i class="fa-solid fa-book text-accent mr-1"></i>${(c.bioChapters || []).length + (c.documents || []).length}</span>
                                         <span class="bg-black/50 px-2 py-1 rounded border border-white/5"><i class="fa-solid fa-image text-accent mr-1"></i>${(c.gallery || []).length}</span>
                                     </div>
                                 </div>
@@ -4264,7 +4384,7 @@
             document.getElementById('detail-char-title').textContent = c.title || '';
             document.getElementById('detail-char-world-badge').textContent = c.world || 'Личный OC';
 
-            document.getElementById('detail-stat-bio').textContent = (c.bioChapters || []).length;
+            document.getElementById('detail-stat-bio').textContent = (c.bioChapters || []).length + (c.documents || []).length;
             document.getElementById('detail-stat-rel').textContent = (c.relationships || []).length;
             document.getElementById('detail-stat-art').textContent = (c.gallery || []).length;
 
@@ -4323,7 +4443,8 @@
                     </div>
                     <p class="text-sm text-zinc-300 leading-relaxed whitespace-pre-line">${escapeHtml(ch.content)}</p>
                 </div>
-            `).join('') : `<div class="matte-card rounded-2xl p-8 text-center text-xs font-mono-code text-zinc-400">Главы не добавлены.</div>`;
+            `).join('') : ((c.documents || []).length ? '' : `<div class="matte-card rounded-2xl p-8 text-center text-xs font-mono-code text-zinc-400">Главы не добавлены.</div>`);
+            document.getElementById('detail-bio-docs').innerHTML = renderDocCards('char', c.documents || []);
 
             const rels = c.relationships || [];
             const relGrid = document.getElementById('detail-relationships-grid');
@@ -5382,8 +5503,7 @@
             const filtered = appState.pairings.filter(p => {
                 if (!q) return true;
                 const matchName = (p.name || '').toLowerCase().includes(q) ||
-                                  (p.char1Name || '').toLowerCase().includes(q) ||
-                                  (p.char2Name || '').toLowerCase().includes(q);
+                                  getPairingMembers(p).some(m => m.name.toLowerCase().includes(q));
                 const matchTag = (p.tags || []).some(t => t.toLowerCase().includes(q));
                 return matchName || matchTag;
             });
@@ -5403,8 +5523,21 @@
                 const tags = p.tags || [];
                 const mediaCount = (p.gallery || []).length;
                 const songsCount = (p.songs || []).length;
-                const av1Ref = registerMediaRef(p.char1Avatar || '');
-                const av2Ref = registerMediaRef(p.char2Avatar || '');
+                const docsCount = (p.documents || []).length;
+                const members = getPairingMembers(p);
+                const isPoly = members.length > 2;
+                // В поли-пейринге аватарки сжимаются под ширину карточки, чтобы три круга не вылезали за край
+                const avatarSize = isPoly ? 'flex-1 min-w-0 max-w-[4.5rem] aspect-square' : 'w-20 h-20 sm:w-24 sm:h-24 shrink-0';
+                const iconHtml = `
+                                <div class="${isPoly ? 'w-8 h-8 text-sm' : 'w-10 h-10 text-lg'} rounded-full bg-accent-soft border border-accent/30 flex items-center justify-center text-accent shrink-0 group-hover:scale-110 transition shadow">
+                                    <span style="font-family: 'Inter', sans-serif; font-variant-emoji: text;">${escapeHtml(formatMonoSymbol(p.icon || '♥'))}</span>
+                                </div>`;
+                const avatarsHtml = members.map(m => `
+                                <div class="${avatarSize} rounded-full p-1 bg-[#18181d] border-2 border-white/15 group-hover:border-accent/60 shadow-xl overflow-hidden transition">
+                                    <img data-mref="${registerMediaRef(m.avatar)}"
+                                         onerror="this.src='https://placehold.co/200x200/18181b/b18be9?text=OC+${m.slot}'"
+                                         class="w-full h-full object-cover rounded-full group-hover:scale-105 transition duration-300">
+                                </div>`).join(iconHtml);
                 return `
                     <div onclick="window.openPairingDetail('${p.id}')"
                          class="matte-card rounded-3xl p-6 border border-white/10 hover-border-accent transition cursor-pointer group flex flex-col justify-between relative overflow-hidden">
@@ -5414,26 +5547,12 @@
                                 <h3 class="text-lg sm:text-xl font-bold text-white group-hover:text-accent transition tracking-tight truncate">
                                     ${escapeHtml(p.name)}
                                 </h3>
-                                <span class="text-[10px] font-mono-code text-zinc-500">${ escapeHtml(p.char1Name || '') } & ${ escapeHtml(p.char2Name || '') }</span>
+                                <span class="text-[10px] font-mono-code text-zinc-500">${members.map(m => escapeHtml(m.name)).join(' & ')}</span>
                             </div>
 
-                            <!-- Two Circle Avatars + Heart in the Middle -->
-                            <div class="flex items-center justify-center gap-4 sm:gap-6 my-3">
-                                <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full p-1 bg-[#18181d] border-2 border-white/15 group-hover:border-accent/60 shadow-xl overflow-hidden transition shrink-0">
-                                    <img data-mref="${av1Ref}"
-                                         onerror="this.src='https://placehold.co/200x200/18181b/b18be9?text=OC+1'"
-                                         class="w-full h-full object-cover rounded-full group-hover:scale-105 transition duration-300">
-                                </div>
-
-                                <div class="w-10 h-10 rounded-full bg-accent-soft border border-accent/30 flex items-center justify-center text-accent text-lg shrink-0 group-hover:scale-110 transition shadow">
-                                    <span style="font-family: 'Inter', sans-serif; font-variant-emoji: text;">${escapeHtml(formatMonoSymbol(p.icon || '♥'))}</span>
-                                </div>
-
-                                <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full p-1 bg-[#18181d] border-2 border-white/15 group-hover:border-accent/60 shadow-xl overflow-hidden transition shrink-0">
-                                    <img data-mref="${av2Ref}"
-                                         onerror="this.src='https://placehold.co/200x200/18181b/b18be9?text=OC+2'"
-                                         class="w-full h-full object-cover rounded-full group-hover:scale-105 transition duration-300">
-                                </div>
+                            <!-- Circle Avatars with the pairing icon between them -->
+                            <div class="flex items-center justify-center ${isPoly ? 'gap-2 sm:gap-3' : 'gap-4 sm:gap-6'} my-3">
+                                ${avatarsHtml}
                             </div>
                         </div>
 
@@ -5450,6 +5569,11 @@
                                 ${songsCount > 0 ? `
                                     <span class="text-[10px] font-mono-code text-zinc-300 bg-white/5 px-2 py-0.5 rounded-md border border-white/10" title="Треков в плейлисте">
                                         <i class="fa-solid fa-music text-accent mr-1"></i>${songsCount}
+                                    </span>
+                                ` : ''}
+                                ${docsCount > 0 ? `
+                                    <span class="text-[10px] font-mono-code text-zinc-300 bg-white/5 px-2 py-0.5 rounded-md border border-white/10" title="Текстов">
+                                        <i class="fa-solid fa-book-open text-accent mr-1"></i>${docsCount}
                                     </span>
                                 ` : ''}
                                 <span class="text-[10px] font-mono-code text-accent bg-accent-soft px-2 py-0.5 rounded-md">
@@ -5477,33 +5601,26 @@
             if (!p) return;
 
             document.getElementById('pairing-detail-title').textContent = p.name || 'Пейринг';
-            document.getElementById('pairing-detail-icon').textContent = formatMonoSymbol(p.icon || '♥');
-            document.getElementById('pairing-detail-avatar1').src = resolveMediaUrl(p.char1Avatar) || '';
-            document.getElementById('pairing-detail-name1').textContent = p.char1Name || 'Участник 1';
-            document.getElementById('pairing-detail-avatar2').src = resolveMediaUrl(p.char2Avatar) || '';
-            document.getElementById('pairing-detail-name2').textContent = p.char2Name || 'Участник 2';
-
-            const wrap1 = document.getElementById('pairing-detail-char1-wrap');
-            if (p.char1Id && appState.characters.some(c => c.id === p.char1Id)) {
-                wrap1.className = 'flex flex-col items-center group cursor-pointer';
-                wrap1.onclick = () => window.openCharacterDetail(p.char1Id);
-                wrap1.title = 'Открыть анкету персонажа';
-            } else {
-                wrap1.className = 'flex flex-col items-center group';
-                wrap1.onclick = null;
-                wrap1.title = '';
-            }
-
-            const wrap2 = document.getElementById('pairing-detail-char2-wrap');
-            if (p.char2Id && appState.characters.some(c => c.id === p.char2Id)) {
-                wrap2.className = 'flex flex-col items-center group cursor-pointer';
-                wrap2.onclick = () => window.openCharacterDetail(p.char2Id);
-                wrap2.title = 'Открыть анкету персонажа';
-            } else {
-                wrap2.className = 'flex flex-col items-center group';
-                wrap2.onclick = null;
-                wrap2.title = '';
-            }
+            const members = getPairingMembers(p);
+            const isPoly = members.length > 2;
+            const membersEl = document.getElementById('pairing-detail-members');
+            membersEl.className = `flex items-center justify-center ${isPoly ? 'gap-2 sm:gap-8' : 'gap-5 sm:gap-10'} my-2`;
+            const iconHtml = `
+                <div class="flex flex-col items-center justify-center shrink-0">
+                    <div class="${isPoly ? 'w-9 h-9 text-base' : 'w-12 h-12 text-xl'} sm:w-14 sm:h-14 sm:text-2xl rounded-full bg-accent-soft border border-accent/40 flex items-center justify-center text-accent shadow-lg animate-pulse">
+                        <span style="font-family: 'Inter', sans-serif; font-variant-emoji: text;">${escapeHtml(formatMonoSymbol(p.icon || '♥'))}</span>
+                    </div>
+                </div>`;
+            membersEl.innerHTML = members.map(m => {
+                const linked = m.id && appState.characters.some(c => c.id === m.id);
+                return `
+                    <div class="flex flex-col items-center group ${isPoly ? 'flex-1 min-w-0 max-w-[7rem]' : ''} ${linked ? 'cursor-pointer' : ''}" ${linked ? `onclick="window.openCharacterDetail('${m.id}')" title="Открыть анкету персонажа"` : ''}>
+                        <div class="${isPoly ? 'w-full aspect-square' : 'w-24 h-24 sm:w-28 sm:h-28'} rounded-full p-1.5 bg-[#18181d] border-2 border-accent/60 shadow-2xl overflow-hidden group-hover:scale-105 transition shrink-0">
+                            <img src="${escapeHtml(resolveMediaUrl(m.avatar) || '')}" alt="${escapeHtml(m.name)}" onerror="this.src='https://placehold.co/250x250/18181b/e05a47?text=OC+${m.slot}'" class="w-full h-full object-cover rounded-full">
+                        </div>
+                        <span class="mt-2.5 text-xs sm:text-sm font-bold text-white group-hover:text-accent transition text-center">${escapeHtml(m.name || 'Участник ' + m.slot)}</span>
+                    </div>`;
+            }).join(iconHtml);
 
             const descEl = document.getElementById('pairing-detail-desc');
             if (p.desc && p.desc.trim()) {
@@ -5514,7 +5631,14 @@
                 descEl.classList.add('hidden');
             }
 
-            // Render Pairing Songs (3-5 tracks)
+            const docs = p.documents || [];
+            const docsWrap = document.getElementById('pairing-detail-docs-wrap');
+            docsWrap.classList.toggle('hidden', docs.length === 0 && isGuestPreview);
+            document.getElementById('pairing-detail-docs').innerHTML = docs.length
+                ? renderDocCards('pairing', docs)
+                : `<div class="md:col-span-2 matte-card rounded-2xl p-5 text-xs font-mono-code text-zinc-500">Нажмите «+ Прикрепить Word», чтобы добавить текст или историю пары.</div>`;
+
+            // Render Pairing Songs
             const songsCont = document.getElementById('pairing-detail-songs');
             const songsWrap = document.getElementById('pairing-detail-songs-wrap');
             const songs = Array.isArray(p.songs) ? p.songs.filter(s => s && s.title && s.title.trim()) : [];
@@ -5524,7 +5648,7 @@
                 } else {
                     songsWrap.classList.remove('hidden');
                     if (songs.length === 0) {
-                        songsCont.innerHTML = `<div class="text-xs font-mono-code text-zinc-500 py-2">Песни пока не добавлены. Нажмите «+ Изменить треки», чтобы добавить 3–5 песен для этой пары.</div>`;
+                        songsCont.innerHTML = `<div class="text-xs font-mono-code text-zinc-500 py-2">Песни пока не добавлены. Нажмите «+ Изменить треки», чтобы добавить песни для этой пары.</div>`;
                     } else {
                         songsCont.innerHTML = songs.map((s, idx) => {
                             const isPlayingThis = currentPairingAudioIndex === idx && currentPairingAudio && !currentPairingAudio.paused;
@@ -5768,8 +5892,10 @@
 
             const sel1 = document.getElementById('pair-form-char1-select');
             const sel2 = document.getElementById('pair-form-char2-select');
+            const sel3 = document.getElementById('pair-form-char3-select');
             sel1.innerHTML = charOptions;
             sel2.innerHTML = charOptions;
+            sel3.innerHTML = charOptions;
 
             document.getElementById('pairing-modal-title').innerHTML = editPairing
                 ? '<i class="fa-solid fa-pen text-accent"></i> Редактировать пейринг'
@@ -5786,6 +5912,11 @@
             sel2.value = editPairing ? (editPairing.char2Id || '') : '';
             document.getElementById('pair-form-char2-name').value = editPairing ? (editPairing.char2Name || '') : '';
             document.getElementById('pair-form-char2-avatar').value = editPairing ? (editPairing.char2Avatar || '') : '';
+
+            sel3.value = editPairing ? (editPairing.char3Id || '') : '';
+            document.getElementById('pair-form-char3-name').value = editPairing ? (editPairing.char3Name || '') : '';
+            document.getElementById('pair-form-char3-avatar').value = editPairing ? (editPairing.char3Avatar || '') : '';
+            window.togglePairingThirdMember(!!(editPairing && editPairing.char3Name));
 
             document.getElementById('pair-form-tags').value = editPairing && Array.isArray(editPairing.tags) ? editPairing.tags.join(', ') : '';
             document.getElementById('pair-form-desc').value = editPairing ? (editPairing.desc || '') : '';
@@ -5834,6 +5965,20 @@
             listEl.appendChild(row);
         };
 
+        // Третий участник необязателен: его поля видны и обязательны только в поли-пейринге
+        window.togglePairingThirdMember = function(show) {
+            document.getElementById('pair-form-char3-wrap').classList.toggle('hidden', !show);
+            document.getElementById('pair-form-add-char3').classList.toggle('hidden', show);
+            document.getElementById('pair-form-char3-name').required = show;
+        };
+
+        // Участники пейринга: двое обязательных и третий, если это поли-пейринг
+        function getPairingMembers(p) {
+            return [1, 2, 3]
+                .map(slot => ({ slot, id: p[`char${slot}Id`] || '', name: p[`char${slot}Name`] || '', avatar: p[`char${slot}Avatar`] || '' }))
+                .filter(m => m.slot < 3 || m.name);
+        }
+
         window.fillPairingParticipant = function(slotNum, charId) {
             if (!charId) return;
             const c = appState.characters.find(item => item.id === charId);
@@ -5861,6 +6006,7 @@
                 const u = r.querySelector('.pair-song-url-input')?.value.trim() || '';
                 if (t) songs.push({ title: t, url: u });
             });
+            const hasThird = !document.getElementById('pair-form-char3-wrap').classList.contains('hidden');
 
             const pairingData = {
                 name: document.getElementById('pair-form-name').value.trim(),
@@ -5871,6 +6017,11 @@
                 char2Id: document.getElementById('pair-form-char2-select').value || '',
                 char2Name: document.getElementById('pair-form-char2-name').value.trim(),
                 char2Avatar: document.getElementById('pair-form-char2-avatar').value.trim(),
+                ...(hasThird ? {
+                    char3Id: document.getElementById('pair-form-char3-select').value || '',
+                    char3Name: document.getElementById('pair-form-char3-name').value.trim(),
+                    char3Avatar: document.getElementById('pair-form-char3-avatar').value.trim()
+                } : { char3Id: '', char3Name: '', char3Avatar: '' }),
                 tags,
                 desc: document.getElementById('pair-form-desc').value.trim(),
                 songs
@@ -7359,6 +7510,227 @@
                 saveStateToCloud();
             });
         };
+
+        // ===== Word-документы персонажей и пейрингов и читалка для них =====
+        // Файл .docx лежит в медиа архива, а в HTML превращается при открытии (библиотека mammoth)
+        const MAMMOTH_URL = 'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js';
+        const READER_SIZE_KEY = 'oc_archive_reader_size';
+        const docHtmlCache = new Map();
+        let mammothLoading = null;
+        let docModalKind = 'char';
+        let readerDocFile = null;
+
+        function getDocOwner(kind) {
+            return kind === 'pairing'
+                ? (appState.pairings || []).find(p => p.id === currentPairingId)
+                : appState.characters.find(c => c.id === currentCharId);
+        }
+
+        function renderDocCards(kind, docs) {
+            return docs.map(d => `
+                <div onclick="window.openDocReader('${kind}', '${d.id}')"
+                     class="matte-card rounded-2xl p-4 sm:p-5 border border-white/10 hover-border-accent transition cursor-pointer group flex items-center justify-between gap-3 text-left">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <span class="w-11 h-11 rounded-xl bg-accent-soft text-accent flex items-center justify-center text-lg shrink-0">
+                            <i class="fa-solid fa-book-open"></i>
+                        </span>
+                        <h3 class="text-sm sm:text-base font-bold text-white group-hover:text-accent transition truncate">${escapeHtml(d.title)}</h3>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0 text-xs font-mono-code">
+                        <button onclick="event.stopPropagation(); window.openDocModal('${kind}', '${d.id}')" class="author-only text-zinc-400 hover-text-accent px-2 py-1 rounded bg-white/5" title="Изменить"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="event.stopPropagation(); window.deleteDoc('${kind}', '${d.id}')" class="author-only text-zinc-400 hover:text-rose-400 px-2 py-1 rounded bg-white/5" title="Удалить"><i class="fa-solid fa-trash-can"></i></button>
+                        <span class="text-accent ml-1 hidden sm:inline">Читать</span>
+                        <i class="fa-solid fa-chevron-right text-zinc-500 group-hover:text-accent transition"></i>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.openDocModal = function(kind, docId = null) {
+            const owner = getDocOwner(kind);
+            if (!owner) return;
+            docModalKind = kind;
+            const d = docId ? (owner.documents || []).find(item => item.id === docId) : null;
+            document.getElementById('doc-form-id').value = d ? d.id : '';
+            document.getElementById('doc-form-key').value = d ? d.file : '';
+            document.getElementById('doc-form-title').value = d ? d.title : '';
+            document.getElementById('doc-form-file').value = '';
+            document.getElementById('doc-form-file-name').textContent = d ? (d.fileName || 'Файл прикреплён') : 'Выбрать файл…';
+            document.getElementById('doc-form-file-icon').className = d ? 'fa-solid fa-circle-check text-accent' : 'fa-solid fa-upload text-accent';
+            document.getElementById('doc-form-submit').disabled = false;
+            window.openModal('modal-doc');
+        };
+
+        window.handleDocFileInput = async function(fileInput) {
+            const file = fileInput.files && fileInput.files[0];
+            if (!file) return;
+            if (!/\.docx$/i.test(file.name)) {
+                fileInput.value = '';
+                window.showToast('Нужен файл .docx: в Word выберите «Сохранить как» → «Документ Word»', 'fa-circle-info');
+                return;
+            }
+            const nameEl = document.getElementById('doc-form-file-name');
+            const iconEl = document.getElementById('doc-form-file-icon');
+            const submitBtn = document.getElementById('doc-form-submit');
+            nameEl.textContent = 'Загружается…';
+            iconEl.className = 'fa-solid fa-spinner fa-spin text-accent';
+            submitBtn.disabled = true;
+            const mediaKey = 'idb://m_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+            const stored = await storeMediaBlobInIDB(mediaKey, file);
+            submitBtn.disabled = false;
+            if (!stored) {
+                nameEl.textContent = 'Не загрузилось — попробуйте ещё раз';
+                iconEl.className = 'fa-solid fa-triangle-exclamation text-rose-400';
+                return;
+            }
+            document.getElementById('doc-form-key').value = mediaKey;
+            nameEl.textContent = file.name;
+            iconEl.className = 'fa-solid fa-circle-check text-accent';
+            const titleInput = document.getElementById('doc-form-title');
+            if (!titleInput.value.trim()) titleInput.value = file.name.replace(/\.docx$/i, '');
+        };
+
+        window.saveDocForm = function(e) {
+            e.preventDefault();
+            const owner = getDocOwner(docModalKind);
+            if (!owner) return;
+            const file = document.getElementById('doc-form-key').value;
+            if (!file) {
+                window.showToast('Прикрепите файл .docx', 'fa-circle-info');
+                return;
+            }
+            const docId = document.getElementById('doc-form-id').value;
+            const fileName = document.getElementById('doc-form-file-name').textContent;
+            const docData = { title: document.getElementById('doc-form-title').value.trim(), file, fileName };
+            if (!owner.documents) owner.documents = [];
+            const existing = docId ? owner.documents.find(d => d.id === docId) : null;
+            if (existing) Object.assign(existing, docData);
+            else owner.documents.push({ id: 'doc-' + Date.now(), ...docData });
+            if (docModalKind === 'char') markCharacterUpdated(owner, 'Добавлен документ');
+            window.closeModal('modal-doc');
+            saveStateToCloud();
+            window.showToast('Документ сохранён!', 'fa-book-open');
+        };
+
+        window.deleteDoc = function(kind, docId) {
+            const owner = getDocOwner(kind);
+            const d = owner && (owner.documents || []).find(item => item.id === docId);
+            if (!d) return;
+            window.askConfirm(`Удалить «${d.title}»?`, 'Документ пропадёт из архива.', () => {
+                owner.documents = owner.documents.filter(item => item.id !== docId);
+                if (kind === 'char') markCharacterUpdated(owner, 'Удалён документ');
+                saveStateToCloud();
+            });
+        };
+
+        function loadMammoth() {
+            if (window.mammoth) return Promise.resolve(window.mammoth);
+            if (!mammothLoading) {
+                mammothLoading = new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = MAMMOTH_URL;
+                    script.onload = () => resolve(window.mammoth);
+                    script.onerror = () => { mammothLoading = null; reject(new Error('mammoth не загрузился')); };
+                    document.head.appendChild(script);
+                });
+            }
+            return mammothLoading;
+        }
+
+        // Ссылки из документа открываем в новой вкладке, а всё, что может выполнить код, выбрасываем
+        function cleanReaderHtml(html) {
+            const tpl = document.createElement('template');
+            tpl.innerHTML = html;
+            tpl.content.querySelectorAll('script, style, iframe, object, embed').forEach(el => el.remove());
+            tpl.content.querySelectorAll('*').forEach(el => {
+                [...el.attributes].forEach(attr => { if (/^on/i.test(attr.name)) el.removeAttribute(attr.name); });
+            });
+            tpl.content.querySelectorAll('a[href]').forEach(a => {
+                const href = a.getAttribute('href');
+                if (href.startsWith('#')) return;
+                if (/^(https?:|mailto:)/i.test(href)) {
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                } else {
+                    a.removeAttribute('href');
+                }
+            });
+            return tpl.innerHTML;
+        }
+
+        function applyReaderFontSize(size) {
+            document.getElementById('reader-content').style.setProperty('--reader-size', size + 'px');
+        }
+
+        function getReaderFontSize() {
+            try {
+                const saved = Number(localStorage.getItem(READER_SIZE_KEY));
+                if (saved >= 14 && saved <= 24) return saved;
+            } catch (e) {}
+            return 17;
+        }
+
+        window.changeReaderFontSize = function(delta) {
+            const size = Math.min(24, Math.max(14, getReaderFontSize() + delta));
+            try { localStorage.setItem(READER_SIZE_KEY, String(size)); } catch (e) {}
+            applyReaderFontSize(size);
+        };
+
+        window.updateReaderProgress = function() {
+            const scroller = document.getElementById('reader-scroll');
+            const max = scroller.scrollHeight - scroller.clientHeight;
+            document.getElementById('reader-progress').style.width = (max > 0 ? (scroller.scrollTop / max) * 100 : 0) + '%';
+        };
+
+        window.openDocReader = async function(kind, docId) {
+            const owner = getDocOwner(kind);
+            const d = owner && (owner.documents || []).find(item => item.id === docId);
+            if (!d) return;
+            readerDocFile = d.file;
+            const contentEl = document.getElementById('reader-content');
+            document.getElementById('reader-bar-title').textContent = d.title;
+            document.getElementById('reader-title').textContent = d.title;
+            document.getElementById('reader-owner').textContent = owner.name || '';
+            applyReaderFontSize(getReaderFontSize());
+            contentEl.innerHTML = `<p class="text-center text-sm font-mono-code text-zinc-500"><i class="fa-solid fa-spinner fa-spin text-accent mr-2"></i>Открываем документ…</p>`;
+            window.openModal('modal-reader');
+            document.body.style.overflow = 'hidden';
+            document.getElementById('reader-scroll').scrollTop = 0;
+            window.updateReaderProgress();
+
+            try {
+                let html = docHtmlCache.get(d.file);
+                if (html === undefined) {
+                    const [lib, buffer] = await Promise.all([
+                        loadMammoth(),
+                        fetch(resolveMediaUrl(d.file)).then(res => {
+                            if (!res.ok) throw new Error('сервер ответил ' + res.status);
+                            return res.arrayBuffer();
+                        })
+                    ]);
+                    const result = await lib.convertToHtml({ arrayBuffer: buffer });
+                    html = cleanReaderHtml(result.value);
+                    docHtmlCache.set(d.file, html);
+                }
+                if (readerDocFile !== d.file) return; // пока грузилось, открыли другой документ
+                contentEl.innerHTML = html || `<p class="text-center text-sm font-mono-code text-zinc-500">Документ пустой.</p>`;
+            } catch (err) {
+                console.error('openDocReader error:', err);
+                if (readerDocFile !== d.file) return;
+                contentEl.innerHTML = `<p class="text-center text-sm font-mono-code text-rose-400">Не удалось открыть документ — проверьте интернет и попробуйте ещё раз.</p>`;
+            }
+            window.updateReaderProgress();
+        };
+
+        window.closeDocReader = function() {
+            readerDocFile = null;
+            window.closeModal('modal-reader');
+            document.body.style.overflow = '';
+        };
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && !document.getElementById('modal-reader').classList.contains('hidden')) window.closeDocReader();
+        });
 
         window.openRelationshipModal = function(editIdx = null) {
             const c = appState.characters.find(item => item.id === currentCharId);
