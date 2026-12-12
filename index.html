@@ -4320,7 +4320,8 @@
             worldFiltersEl.innerHTML = allWorlds.map(w => {
                 const active = currentWorldFilter === w;
                 const label = w === 'all' ? 'Все персонажи' : w;
-                return `<button onclick="window.setWorldFilter('${escapeHtml(w)}')" class="px-3.5 py-1.5 rounded-xl font-mono-code text-xs transition whitespace-nowrap ${active ? 'bg-accent text-white shadow' : 'matte-card text-zinc-400 hover:text-white'}">${escapeHtml(label)}</button>`;
+                // Название мира передаём через data-атрибут: апостроф (Baldur's Gate) ломал строку внутри onclick
+                return `<button data-world="${escapeHtml(w)}" onclick="window.setWorldFilter(this.dataset.world)" class="px-3.5 py-1.5 rounded-xl font-mono-code text-xs transition whitespace-nowrap ${active ? 'bg-accent text-white shadow' : 'matte-card text-zinc-400 hover:text-white'}">${escapeHtml(label)}</button>`;
             }).join('');
 
             const filtered = appState.characters.filter(c => {
@@ -4339,8 +4340,8 @@
                 const bannerRef = registerMediaRef(c.banner || c.avatar);
                 const avatarRef = registerMediaRef(c.avatar);
                 return `
-                    <div onclick="window.openCharacterDetail('${c.id}')" 
-                         class="matte-card rounded-2xl overflow-hidden border border-white/10 hover-border-accent transition cursor-pointer group flex flex-col justify-between">
+                    <div onclick="window.openCharacterDetail('${c.id}')" ${rootDragAttrs('characters', c.id)}
+                         class="media-card-draggable matte-card rounded-2xl overflow-hidden border border-white/10 hover-border-accent transition cursor-pointer group flex flex-col justify-between">
                         <div>
                             <div data-bg-mref="${bannerRef}" class="h-28 bg-cover bg-center relative">
                                 <div class="absolute inset-0 bg-gradient-to-t from-[#121215] via-black/40 to-transparent"></div>
@@ -5128,6 +5129,15 @@
             renderAll();
         };
 
+        // Перетаскивание карточек каталога персонажей и пейрингов (порядок общего списка)
+        function rootDragAttrs(scope, id) {
+            return `draggable="${!isGuestPreview}"
+                 ondragstart="window.handleMediaDragStart(event, '${scope}', 'root', '${id}')"
+                 ondragover="window.handleMediaDragOver(event)" ondragleave="window.handleMediaDragLeave(event)"
+                 ondragend="window.handleMediaDragEnd(event)"
+                 ondrop="window.handleMediaDrop(event, '${scope}', 'root', '${id}')"`;
+        }
+
         window.handleMediaDragStart = function(e, scope, ownerId, artId) {
             if (isGuestPreview) {
                 e.preventDefault();
@@ -5198,6 +5208,10 @@
                     ? appState.characters.find(c => c.id === ownerId)
                     : (appState.pairings || []).find(p => p.id === ownerId);
                 if (ownerObj && Array.isArray(ownerObj.documents)) list = ownerObj.documents;
+            } else if (scope === 'characters') {
+                list = appState.characters;
+            } else if (scope === 'pairings') {
+                list = appState.pairings;
             }
             if (!list) return;
 
@@ -5378,7 +5392,7 @@
                         </div>
                         <div class="px-5 py-3 bg-black/40 border-t border-white/5 flex items-center justify-between text-xs font-mono-code">
                             <span class="text-zinc-400">Персонажей: <strong class="text-accent">${charsInWorld.length}</strong></span>
-                            <button onclick="window.setWorldFilter('${escapeHtml(w.name)}'); window.switchView('characters');" class="text-accent hover:underline">Открыть героев →</button>
+                            <button data-world="${escapeHtml(w.name)}" onclick="window.setWorldFilter(this.dataset.world); window.switchView('characters');" class="text-accent hover:underline">Открыть героев →</button>
                         </div>
                     </div>
                 `;
@@ -5545,8 +5559,8 @@
                                          class="w-full h-full object-cover rounded-full group-hover:scale-105 transition duration-300">
                                 </div>`).join(iconHtml);
                 return `
-                    <div onclick="window.openPairingDetail('${p.id}')"
-                         class="matte-card rounded-3xl p-6 border border-white/10 hover-border-accent transition cursor-pointer group flex flex-col justify-between relative overflow-hidden">
+                    <div onclick="window.openPairingDetail('${p.id}')" ${rootDragAttrs('pairings', p.id)}
+                         class="media-card-draggable matte-card rounded-3xl p-6 border border-white/10 hover-border-accent transition cursor-pointer group flex flex-col justify-between relative overflow-hidden">
                         <!-- Top Title (Centered, like sketch) -->
                         <div>
                             <div class="text-center mb-5">
